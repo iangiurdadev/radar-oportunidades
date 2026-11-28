@@ -388,22 +388,24 @@
 
     async function loadFromSupabase() {
       els.stats.textContent = "Cargando ofertas...";
-      const url = `${SUPABASE_URL}/rest/v1/opportunities?select=id,company,title,department,location,employment_type,description,application_url,is_active,first_seen_at&order=is_active.desc,id.desc`;
+      const url = `${SUPABASE_URL}/rest/v1/opportunities?select=*&order=is_active.desc,id.desc`;
 
       try {
         const res = await fetch(url, {
           headers: {
             apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
           },
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
         allItems = await res.json();
         populateCompanies(allItems);
         render();
       } catch (err) {
-        els.stats.textContent = `Error al conectar: ${err.message}`;
-        els.tbody.innerHTML = '<tr><td colspan="7" class="empty">Verificá la clave anon y la política RLS SELECT en Supabase.</td></tr>';
+        els.stats.textContent = `Error: ${err.message}`;
+        els.tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
