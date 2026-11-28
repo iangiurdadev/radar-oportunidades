@@ -1,0 +1,16 @@
+# Entornos virtuales y Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variables de entorno y bases locales
+.env
+*.db
+*.sqlite3
+
+# IDEs y sistema
+.vscode/
+.idea/
+.DS_Store
