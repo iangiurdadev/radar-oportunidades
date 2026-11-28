@@ -34,6 +34,7 @@ class Opportunity(Base):
     first_seen_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
     last_seen_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
     is_active = Column(Boolean, nullable=False, default=True, index=True)
+    is_internship = Column(Boolean, nullable=False, default=False, index=True)
     raw_data = Column(JSONB, nullable=False)
 
     __table_args__ = (
