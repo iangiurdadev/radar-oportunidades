@@ -51,7 +51,7 @@
     }
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 0.75rem;
       background: var(--surface);
       padding: 1rem;
@@ -108,6 +108,12 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       white-space: nowrap;
+    }
+    .badge-intern {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      margin-right: 0.4rem;
     }
     .new-dot {
       display: inline-block;
@@ -204,6 +210,14 @@
         <select id="company"><option value="">Todas</option></select>
       </div>
       <div class="field">
+        <label for="job_type">Tipo</label>
+        <select id="job_type">
+          <option value="all" selected>Todos</option>
+          <option value="internship">Pasantía / Trainee / Academia</option>
+          <option value="job">Trabajo</option>
+        </select>
+      </div>
+      <div class="field">
         <label for="department">Área</label>
         <input id="department" type="text" placeholder="Ej: Tecnología, IT..." />
       </div>
@@ -256,13 +270,13 @@
   </dialog>
 
   <script>
-    // Reemplazá SUPABASE_ANON_KEY con tu clave pública (anon / public) de Supabase
     const SUPABASE_URL = "https://ssbsfxflnkrvmpvtkkzc.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_-oJxi4ht0o-9eljqXHFQZw_whtqCW_m";
 
     const els = {
       q: document.getElementById("q"),
       company: document.getElementById("company"),
+      job_type: document.getElementById("job_type"),
       department: document.getElementById("department"),
       location: document.getElementById("location"),
       only_active: document.getElementById("only_active"),
@@ -283,7 +297,7 @@
 
     const PRESETS = {
       it: /developer|desarrollador|software|backend|frontend|full\s*stack|python|java|data|devops|qa|sistemas|ingenier/i,
-      jr: /junior|\bjr\b|trainee|pasant|intern|entry/i,
+      jr: /junior|\bjr\b|trainee|pasant|intern|entry|j[oó]ven(?:es)?\s+profesional/i,
       cordoba: /c[oó]rdoba|remoto|remote/i,
     };
 
@@ -326,7 +340,8 @@
     function openDetail(id) {
       const item = allItems.find(i => i.id === id);
       if (!item) return;
-      els.modalCompany.textContent = `${item.company} · ${item.location || "Sin ubicación"}`;
+      const typeLabel = item.is_internship ? " · Pasantía / Trainee" : "";
+      els.modalCompany.textContent = `${item.company} · ${item.location || "Sin ubicación"}${typeLabel}`;
       els.modalTitle.textContent = item.title;
       els.modalBody.textContent = item.description || "Sin descripción detallada disponible.";
       els.modalApplyLink.href = item.application_url;
@@ -336,6 +351,7 @@
     function render() {
       const q = els.q.value.trim().toLowerCase();
       const company = els.company.value;
+      const jobType = els.job_type.value;
       const dept = els.department.value.trim().toLowerCase();
       const loc = els.location.value.trim().toLowerCase();
       const onlyActive = els.only_active.value === "true";
@@ -343,6 +359,8 @@
       const filtered = allItems.filter(item => {
         if (onlyActive && !item.is_active) return false;
         if (company && item.company !== company) return false;
+        if (jobType === "internship" && !item.is_internship) return false;
+        if (jobType === "job" && item.is_internship) return false;
         if (dept && !(item.department || "").toLowerCase().includes(dept)) return false;
         if (loc && !(item.location || "").toLowerCase().includes(loc)) return false;
 
@@ -350,7 +368,7 @@
         if (q && !textBlob.toLowerCase().includes(q)) return false;
 
         if (activePreset === "it" && !PRESETS.it.test(textBlob)) return false;
-        if (activePreset === "jr" && !PRESETS.jr.test(textBlob)) return false;
+        if (activePreset === "jr" && !item.is_internship && !PRESETS.jr.test(textBlob)) return false;
         if (activePreset === "cordoba" && !PRESETS.cordoba.test(`${item.location || ""} ${textBlob}`)) return false;
         if (activePreset === "today" && !isRecent(item.first_seen_at || item.created_at)) return false;
 
@@ -367,10 +385,13 @@
       els.tbody.innerHTML = filtered.map(item => {
         const dateVal = item.first_seen_at || item.created_at;
         const recentBadge = isRecent(dateVal) ? '<span class="new-dot" title="Detectada en las últimas 24 hs"></span>' : "";
+        const internTag = item.is_internship
+          ? '<span class="badge badge-intern">Pasantía / Trainee</span>'
+          : "";
         return `
           <tr class="${item.is_active ? "" : "inactive"}">
             <td><span class="badge">${escapeHtml(item.company)}</span></td>
-            <td>${recentBadge}<strong>${escapeHtml(item.title)}</strong></td>
+            <td>${recentBadge}${internTag}<strong>${escapeHtml(item.title)}</strong></td>
             <td>${escapeHtml(item.department)}</td>
             <td>${escapeHtml(item.location)}</td>
             <td>${escapeHtml(item.employment_type)}</td>
@@ -423,6 +444,7 @@
     ["input", "change"].forEach(evt => {
       els.q.addEventListener(evt, render);
       els.company.addEventListener(evt, render);
+      els.job_type.addEventListener(evt, render);
       els.department.addEventListener(evt, render);
       els.location.addEventListener(evt, render);
       els.only_active.addEventListener(evt, render);
@@ -431,6 +453,7 @@
     els.clearBtn.addEventListener("click", () => {
       els.q.value = "";
       els.company.value = "";
+      els.job_type.value = "all";
       els.department.value = "";
       els.location.value = "";
       els.only_active.value = "true";
