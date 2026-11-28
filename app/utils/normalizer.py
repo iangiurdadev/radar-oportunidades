@@ -16,7 +16,6 @@ TITLE_EXPANSIONS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\bsr\.?\b", re.I), "Senior"),
 ]
 
-
 INTERNSHIP_PATTERN = re.compile(
     r"\b("
     r"pasant[ií]as?|pasantes?|"
@@ -28,17 +27,28 @@ INTERNSHIP_PATTERN = re.compile(
     re.I,
 )
 
+EXCLUDED_LOCATIONS = re.compile(
+    r"\b("
+    r"m[eé]xico|cdmx|guadalajara|monterrey|"
+    r"per[uú]|lima|"
+    r"colombia|bogot[aá]|medell[ií]n|"
+    r"chile|santiago|"
+    r"brasil|brazil|s[aã]o paulo|"
+    r"uruguay|montevideo|"
+    r"ecuador|quito|guayaquil|"
+    r"espa[nñ]a|madrid|barcelona"
+    r")\b",
+    re.I,
+)
 
-def detect_is_internship(
-    title: str,
-    description: Optional[str] = None,
-    department: Optional[str] = None,
-    employment_type: Optional[str] = None,
-) -> bool:
-    combined = " ".join(
-        part for part in (title, department, employment_type, description) if part
-    )
-    return bool(INTERNSHIP_PATTERN.search(combined))
+EXCLUDED_SENIORITIES = re.compile(
+    r"\b("
+    r"senior|semi\s*senior|ssr|sr|"
+    r"staff|principal|lead|tech\s*lead|team\s*lead|"
+    r"manager|gerente|director|head\s+of|chief|vp|arquitecto\s+senior"
+    r")\b",
+    re.I,
+)
 
 
 def normalize_location(raw_location: Optional[str]) -> str:
@@ -56,3 +66,23 @@ def normalize_title(raw_title: str) -> str:
     for pattern, replacement in TITLE_EXPANSIONS:
         title = pattern.sub(replacement, title)
     return title
+
+
+def detect_is_internship(
+    title: str,
+    description: Optional[str] = None,
+    department: Optional[str] = None,
+    employment_type: Optional[str] = None,
+) -> bool:
+    combined = " ".join(
+        part for part in (title, department, employment_type, description) if part
+    )
+    return bool(INTERNSHIP_PATTERN.search(combined))
+
+
+def is_relevant_opportunity(title: str, location: Optional[str]) -> bool:
+    if location and EXCLUDED_LOCATIONS.search(location):
+        return False
+    if EXCLUDED_SENIORITIES.search(title):
+        return False
+    return True

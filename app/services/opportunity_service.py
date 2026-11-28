@@ -6,6 +6,7 @@ from app.database.models import Opportunity, ScrapingRun
 from app.schemas.opportunity import OpportunityCreate
 from app.utils.normalizer import (
     detect_is_internship,
+    is_relevant_opportunity,
     normalize_location,
     normalize_title,
 )
@@ -50,10 +51,14 @@ def sync_opportunities(
         if not item.external_id:
             continue
 
-        seen_external_ids.add(item.external_id)
-
         clean_title = normalize_title(item.title)
         clean_location = normalize_location(item.location)
+
+        if not is_relevant_opportunity(clean_title, clean_location):
+            continue
+
+        seen_external_ids.add(item.external_id)
+
         is_intern = detect_is_internship(
             title=clean_title,
             description=item.description,
@@ -107,7 +112,7 @@ def sync_opportunities(
             if changed:
                 updated_count += 1
 
-    # Desactivar únicamente las vacantes que dejaron de aparecer en esta corrida exitosa
+    # Desactivar únicamente las vacantes que dejaron de aparecer o quedaron fuera de filtro
     deactivate_stmt = (
         update(Opportunity)
         .where(
