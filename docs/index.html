@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar de Oportunidades</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #374151;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 1.5rem; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    h1 { font-size: 1.4rem; margin: 0; letter-spacing: -0.02em; }
+    .meta { display: flex; gap: 1rem; align-items: center; color: var(--muted); font-size: 0.88rem; }
+    .pill-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.75rem;
+      background: var(--surface);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .quick-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+    .quick-bar span { font-size: 0.8rem; color: var(--muted); }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      background: rgba(11, 17, 32, 0.6);
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .new-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 0.4rem;
+    }
+    .inactive { opacity: 0.45; }
+    .row-actions { display: flex; gap: 0.45rem; }
+    .btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--muted); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; border-color: var(--accent-hover); }
+    .empty { text-align: center; padding: 2.5rem; color: var(--muted); }
+
+    /* Modal de detalle */
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 720px;
+      width: 92%;
+      padding: 0;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .modal-head {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .modal-body {
+      padding: 1.25rem;
+      max-height: 65vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      color: #d1d5db;
+    }
+    .modal-foot {
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Radar de Oportunidades</h1>
+      <div class="meta">
+        <span id="stats">Conectando con Supabase...</span>
+        <button class="pill-btn" id="refreshBtn" type="button">Actualizar</button>
+      </div>
+    </header>
+
+    <div class="quick-bar">
+      <span>Filtros rápidos:</span>
+      <button class="pill-btn" type="button" data-preset="it">IT / Desarrollo</button>
+      <button class="pill-btn" type="button" data-preset="jr">Junior / Trainee / Pasante</button>
+      <button class="pill-btn" type="button" data-preset="cordoba">Córdoba / Remoto</button>
+      <button class="pill-btn" type="button" data-preset="today">Últimas 24 hs</button>
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <label for="q">Buscar (título / descripción)</label>
+        <input id="q" type="text" placeholder="Ej: Python, Backend, Data..." />
+      </div>
+      <div class="field">
+        <label for="company">Empresa</label>
+        <select id="company"><option value="">Todas</option></select>
+      </div>
+      <div class="field">
+        <label for="department">Área</label>
+        <input id="department" type="text" placeholder="Ej: Tecnología, IT..." />
+      </div>
+      <div class="field">
+        <label for="location">Ubicación</label>
+        <input id="location" type="text" placeholder="Ej: Córdoba, Argentina..." />
+      </div>
+      <div class="field">
+        <label for="only_active">Estado</label>
+        <select id="only_active">
+          <option value="true" selected>Solo activas</option>
+          <option value="false">Todas</option>
+        </select>
+      </div>
+      <div class="field" style="justify-content: flex-end;">
+        <button class="btn" id="clearBtn" type="button" style="height: 36px;">Limpiar filtros</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Puesto</th>
+            <th>Área</th>
+            <th>Ubicación</th>
+            <th>Modalidad</th>
+            <th>Detectada</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <dialog id="detailModal">
+    <div class="modal-head">
+      <div>
+        <div id="modalCompany" class="badge" style="margin-bottom: 0.4rem;"></div>
+        <h2 id="modalTitle" style="margin: 0; font-size: 1.15rem;"></h2>
+      </div>
+      <button class="btn" id="closeModalBtn" type="button">Cerrar</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <a id="modalApplyLink" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">Postularme</a>
+    </div>
+  </dialog>
+
+  <script>
+    // Reemplazá SUPABASE_ANON_KEY con tu clave pública (anon / public) de Supabase
+    const SUPABASE_URL = "https://ssbsfxflnkrvmpvtkkzc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_-oJxi4ht0o-9eljqXHFQZw_whtqCW_m";
+
+    const els = {
+      q: document.getElementById("q"),
+      company: document.getElementById("company"),
+      department: document.getElementById("department"),
+      location: document.getElementById("location"),
+      only_active: document.getElementById("only_active"),
+      tbody: document.getElementById("tbody"),
+      stats: document.getElementById("stats"),
+      clearBtn: document.getElementById("clearBtn"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      modal: document.getElementById("detailModal"),
+      modalCompany: document.getElementById("modalCompany"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalBody: document.getElementById("modalBody"),
+      modalApplyLink: document.getElementById("modalApplyLink"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+    };
+
+    let allItems = [];
+    let activePreset = null;
+
+    const PRESETS = {
+      it: /developer|desarrollador|software|backend|frontend|full\s*stack|python|java|data|devops|qa|sistemas|ingenier/i,
+      jr: /junior|\bjr\b|trainee|pasant|intern|entry/i,
+      cordoba: /c[oó]rdoba|remoto|remote/i,
+    };
+
+    function escapeHtml(str) {
+      if (!str) return "-";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isRecent(iso) {
+      if (!iso) return false;
+      const diffHours = (Date.now() - new Date(iso).getTime()) / 36e5;
+      return diffHours >= 0 && diffHours <= 24;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (isNaN(d)) return "-";
+      return d.toLocaleString("es-AR", {
+        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function populateCompanies(items) {
+      const current = els.company.value;
+      els.company.innerHTML = '<option value="">Todas</option>';
+      [...new Set(items.map(i => i.company).filter(Boolean))].sort().forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        els.company.appendChild(opt);
+      });
+      els.company.value = current;
+    }
+
+    function openDetail(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      els.modalCompany.textContent = `${item.company} · ${item.location || "Sin ubicación"}`;
+      els.modalTitle.textContent = item.title;
+      els.modalBody.textContent = item.description || "Sin descripción detallada disponible.";
+      els.modalApplyLink.href = item.application_url;
+      els.modal.showModal();
+    }
+
+    function render() {
+      const q = els.q.value.trim().toLowerCase();
+      const company = els.company.value;
+      const dept = els.department.value.trim().toLowerCase();
+      const loc = els.location.value.trim().toLowerCase();
+      const onlyActive = els.only_active.value === "true";
+
+      const filtered = allItems.filter(item => {
+        if (onlyActive && !item.is_active) return false;
+        if (company && item.company !== company) return false;
+        if (dept && !(item.department || "").toLowerCase().includes(dept)) return false;
+        if (loc && !(item.location || "").toLowerCase().includes(loc)) return false;
+
+        const textBlob = `${item.title || ""} ${item.department || ""} ${item.description || ""}`;
+        if (q && !textBlob.toLowerCase().includes(q)) return false;
+
+        if (activePreset === "it" && !PRESETS.it.test(textBlob)) return false;
+        if (activePreset === "jr" && !PRESETS.jr.test(textBlob)) return false;
+        if (activePreset === "cordoba" && !PRESETS.cordoba.test(`${item.location || ""} ${textBlob}`)) return false;
+        if (activePreset === "today" && !isRecent(item.first_seen_at || item.created_at)) return false;
+
+        return true;
+      });
+
+      els.stats.textContent = `Mostrando ${filtered.length} de ${allItems.length} ofertas`;
+
+      if (filtered.length === 0) {
+        els.tbody.innerHTML = '<tr><td colspan="7" class="empty">No hay ofertas que coincidan con los filtros.</td></tr>';
+        return;
+      }
+
+      els.tbody.innerHTML = filtered.map(item => {
+        const dateVal = item.first_seen_at || item.created_at;
+        const recentBadge = isRecent(dateVal) ? '<span class="new-dot" title="Detectada en las últimas 24 hs"></span>' : "";
+        return `
+          <tr class="${item.is_active ? "" : "inactive"}">
+            <td><span class="badge">${escapeHtml(item.company)}</span></td>
+            <td>${recentBadge}<strong>${escapeHtml(item.title)}</strong></td>
+            <td>${escapeHtml(item.department)}</td>
+            <td>${escapeHtml(item.location)}</td>
+            <td>${escapeHtml(item.employment_type)}</td>
+            <td>${formatDate(dateVal)}</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn" type="button" onclick="openDetail(${item.id})">Detalle</button>
+                <a class="btn btn-primary" href="${escapeHtml(item.application_url)}" target="_blank" rel="noopener noreferrer">Postular</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadFromSupabase() {
+      els.stats.textContent = "Cargando ofertas...";
+      const url = `${SUPABASE_URL}/rest/v1/opportunities?select=id,company,title,department,location,employment_type,description,application_url,is_active,first_seen_at&order=is_active.desc,id.desc`;
+
+      try {
+        const res = await fetch(url, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allItems = await res.json();
+        populateCompanies(allItems);
+        render();
+      } catch (err) {
+        els.stats.textContent = `Error al conectar: ${err.message}`;
+        els.tbody.innerHTML = '<tr><td colspan="7" class="empty">Verificá la clave anon y la política RLS SELECT en Supabase.</td></tr>';
+      }
+    }
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.preset;
+        activePreset = activePreset === key ? null : key;
+        document.querySelectorAll("[data-preset]").forEach(b => {
+          b.classList.toggle("active", b.dataset.preset === activePreset);
+        });
+        render();
+      });
+    });
+
+    ["input", "change"].forEach(evt => {
+      els.q.addEventListener(evt, render);
+      els.company.addEventListener(evt, render);
+      els.department.addEventListener(evt, render);
+      els.location.addEventListener(evt, render);
+      els.only_active.addEventListener(evt, render);
+    });
+
+    els.clearBtn.addEventListener("click", () => {
+      els.q.value = "";
+      els.company.value = "";
+      els.department.value = "";
+      els.location.value = "";
+      els.only_active.value = "true";
+      activePreset = null;
+      document.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+      render();
+    });
+
+    els.refreshBtn.addEventListener("click", loadFromSupabase);
+    els.closeModalBtn.addEventListener("click", () => els.modal.close());
+    els.modal.addEventListener("click", e => { if (e.target === els.modal) els.modal.close(); });
+
+    loadFromSupabase();
+  </script>
+</body>
+</html>
