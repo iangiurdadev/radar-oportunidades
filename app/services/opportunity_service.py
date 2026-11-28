@@ -4,16 +4,22 @@ from sqlalchemy.orm import Session
 
 from app.database.models import Opportunity, ScrapingRun
 from app.schemas.opportunity import OpportunityCreate
+from app.utils.normalizer import normalize_location, normalize_title
 
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _has_changed(existing: Opportunity, incoming: OpportunityCreate) -> bool:
+def _has_changed(
+    existing: Opportunity,
+    incoming: OpportunityCreate,
+    normalized_title: str,
+    normalized_location: str,
+) -> bool:
     tracked_pairs = [
-        (existing.title, incoming.title),
-        (existing.location, incoming.location),
+        (existing.title, normalized_title),
+        (existing.location, normalized_location),
         (existing.department, incoming.department),
         (existing.employment_type, incoming.employment_type),
         (existing.description, incoming.description),
@@ -40,6 +46,9 @@ def sync_opportunities(
 
         seen_external_ids.add(item.external_id)
 
+        clean_title = normalize_title(item.title)
+        clean_location = normalize_location(item.location)
+
         stmt = select(Opportunity).where(
             Opportunity.company == company,
             Opportunity.external_id == item.external_id,
@@ -51,8 +60,8 @@ def sync_opportunities(
                 Opportunity(
                     company=company,
                     external_id=item.external_id,
-                    title=item.title,
-                    location=item.location,
+                    title=clean_title,
+                    location=clean_location,
                     department=item.department,
                     employment_type=item.employment_type,
                     description=item.description,
@@ -66,9 +75,12 @@ def sync_opportunities(
             )
             new_count += 1
         else:
-            changed = _has_changed(existing, item) or not existing.is_active
-            existing.title = item.title
-            existing.location = item.location
+            changed = (
+                _has_changed(existing, item, clean_title, clean_location)
+                or not existing.is_active
+            )
+            existing.title = clean_title
+            existing.location = clean_location
             existing.department = item.department
             existing.employment_type = item.employment_type
             existing.description = item.description
