@@ -15,6 +15,8 @@
       --accent: #38bdf8;
       --accent-hover: #0284c7;
       --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
@@ -31,10 +33,49 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
     h1 { font-size: 1.4rem; margin: 0; letter-spacing: -0.02em; }
     .meta { display: flex; gap: 1rem; align-items: center; color: var(--muted); font-size: 0.88rem; }
+
+    /* Solapas */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.6rem;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .tab-alert {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid var(--red);
+      border-radius: 999px;
+      padding: 0.05rem 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .hidden { display: none !important; }
+
     .pill-btn {
       background: var(--surface-2);
       color: var(--text);
@@ -115,6 +156,9 @@
       background: rgba(56, 189, 248, 0.1);
       margin-right: 0.4rem;
     }
+    .badge-ok { border-color: var(--green); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+    .badge-warn { border-color: var(--amber); color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+    .badge-fail { border-color: var(--red); color: #fca5a5; background: rgba(239, 68, 68, 0.15); }
     .new-dot {
       display: inline-block;
       width: 7px;
@@ -145,6 +189,19 @@
     }
     .btn-primary:hover { background: var(--accent-hover); color: #fff; border-color: var(--accent-hover); }
     .empty { text-align: center; padding: 2.5rem; color: var(--muted); }
+    .monitor-summary {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .err-cell {
+      max-width: 420px;
+      color: #fca5a5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      word-break: break-word;
+    }
 
     /* Modal de detalle */
     dialog {
@@ -192,67 +249,98 @@
       </div>
     </header>
 
-    <div class="quick-bar">
-      <span>Filtros rápidos:</span>
-      <button class="pill-btn" type="button" data-preset="it">IT / Desarrollo</button>
-      <button class="pill-btn" type="button" data-preset="jr">Junior / Trainee / Pasante</button>
-      <button class="pill-btn" type="button" data-preset="cordoba">Córdoba / Remoto</button>
-      <button class="pill-btn" type="button" data-preset="today">Últimas 24 hs</button>
-    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="jobs">📋 Oportunidades</button>
+      <button class="tab-btn" type="button" data-tab="monitor">
+        🖥️ Monitor <span id="monitorAlertBadge" class="tab-alert hidden">0</span>
+      </button>
+    </nav>
 
-    <div class="filters">
-      <div class="field">
-        <label for="q">Buscar (título / descripción)</label>
-        <input id="q" type="text" placeholder="Ej: Python, Backend, Data..." />
+    <!-- SOLAPA 1: OPORTUNIDADES -->
+    <section id="tab-jobs">
+      <div class="quick-bar">
+        <span>Filtros rápidos:</span>
+        <button class="pill-btn" type="button" data-preset="it">IT / Desarrollo</button>
+        <button class="pill-btn" type="button" data-preset="jr">Junior / Trainee / Pasante</button>
+        <button class="pill-btn" type="button" data-preset="cordoba">Córdoba / Remoto</button>
+        <button class="pill-btn" type="button" data-preset="today">Últimas 24 hs</button>
       </div>
-      <div class="field">
-        <label for="company">Empresa</label>
-        <select id="company"><option value="">Todas</option></select>
-      </div>
-      <div class="field">
-        <label for="job_type">Tipo</label>
-        <select id="job_type">
-          <option value="all" selected>Todos</option>
-          <option value="internship">Pasantía / Trainee / Academia</option>
-          <option value="job">Trabajo</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="department">Área</label>
-        <input id="department" type="text" placeholder="Ej: Tecnología, IT..." />
-      </div>
-      <div class="field">
-        <label for="location">Ubicación</label>
-        <input id="location" type="text" placeholder="Ej: Córdoba, Argentina..." />
-      </div>
-      <div class="field">
-        <label for="only_active">Estado</label>
-        <select id="only_active">
-          <option value="true" selected>Solo activas</option>
-          <option value="false">Todas</option>
-        </select>
-      </div>
-      <div class="field" style="justify-content: flex-end;">
-        <button class="btn" id="clearBtn" type="button" style="height: 36px;">Limpiar filtros</button>
-      </div>
-    </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Empresa</th>
-            <th>Puesto</th>
-            <th>Área</th>
-            <th>Ubicación</th>
-            <th>Modalidad</th>
-            <th>Detectada</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
+      <div class="filters">
+        <div class="field">
+          <label for="q">Buscar (título / descripción)</label>
+          <input id="q" type="text" placeholder="Ej: Python, Backend, Data..." />
+        </div>
+        <div class="field">
+          <label for="company">Empresa</label>
+          <select id="company"><option value="">Todas</option></select>
+        </div>
+        <div class="field">
+          <label for="job_type">Tipo</label>
+          <select id="job_type">
+            <option value="all" selected>Todos</option>
+            <option value="internship">Pasantía / Trainee / Academia</option>
+            <option value="job">Trabajo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="department">Área</label>
+          <input id="department" type="text" placeholder="Ej: Tecnología, IT..." />
+        </div>
+        <div class="field">
+          <label for="location">Ubicación</label>
+          <input id="location" type="text" placeholder="Ej: Córdoba, Argentina..." />
+        </div>
+        <div class="field">
+          <label for="only_active">Estado</label>
+          <select id="only_active">
+            <option value="true" selected>Solo activas</option>
+            <option value="false">Todas</option>
+          </select>
+        </div>
+        <div class="field" style="justify-content: flex-end;">
+          <button class="btn" id="clearBtn" type="button" style="height: 36px;">Limpiar filtros</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Empresa</th>
+              <th>Puesto</th>
+              <th>Área</th>
+              <th>Ubicación</th>
+              <th>Modalidad</th>
+              <th>Detectada</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SOLAPA 2: MONITOR DE SCRAPERS -->
+    <section id="tab-monitor" class="hidden">
+      <div class="monitor-summary" id="monitorSummary"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Scraper / Empresa</th>
+              <th>Estado</th>
+              <th>Encontradas</th>
+              <th>Nuevas</th>
+              <th>Actualizadas</th>
+              <th>Última corrida</th>
+              <th>Detalle / Error</th>
+            </tr>
+          </thead>
+          <tbody id="monitorTbody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <dialog id="detailModal">
@@ -290,9 +378,13 @@
       modalBody: document.getElementById("modalBody"),
       modalApplyLink: document.getElementById("modalApplyLink"),
       closeModalBtn: document.getElementById("closeModalBtn"),
+      monitorTbody: document.getElementById("monitorTbody"),
+      monitorSummary: document.getElementById("monitorSummary"),
+      monitorAlertBadge: document.getElementById("monitorAlertBadge"),
     };
 
     let allItems = [];
+    let latestRuns = [];
     let activePreset = null;
 
     const PRESETS = {
@@ -302,12 +394,13 @@
     };
 
     function escapeHtml(str) {
-      if (!str) return "-";
+      if (str === null || str === undefined || str === "") return "-";
       return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function isRecent(iso) {
@@ -407,6 +500,75 @@
       }).join("");
     }
 
+    function renderMonitor() {
+      const failedCount = latestRuns.filter(r => r.status === "failed").length;
+      const warnCount = latestRuns.filter(r => r.status === "warning" || r.found_count === 0).length;
+      const okCount = latestRuns.length - failedCount - warnCount;
+      const totalIssues = failedCount + warnCount;
+
+      if (totalIssues > 0) {
+        els.monitorAlertBadge.textContent = totalIssues;
+        els.monitorAlertBadge.classList.remove("hidden");
+      } else {
+        els.monitorAlertBadge.classList.add("hidden");
+      }
+
+      els.monitorSummary.innerHTML = `
+        <span class="badge badge-ok">✅ Operativos: ${okCount}</span>
+        <span class="badge badge-warn">⚠️ Sin ofertas: ${warnCount}</span>
+        <span class="badge badge-fail">❌ Con error: ${failedCount}</span>
+      `;
+
+      if (latestRuns.length === 0) {
+        els.monitorTbody.innerHTML = '<tr><td colspan="7" class="empty">Sin registros de ejecución en scraping_runs.</td></tr>';
+        return;
+      }
+
+      const sorted = [...latestRuns].sort((a, b) => {
+        const rank = r => (r.status === "failed" ? 0 : (r.status === "warning" || r.found_count === 0 ? 1 : 2));
+        return rank(a) - rank(b) || a.company.localeCompare(b.company);
+      });
+
+      els.monitorTbody.innerHTML = sorted.map(run => {
+        const isFail = run.status === "failed";
+        const isWarn = !isFail && (run.status === "warning" || run.found_count === 0);
+        const badgeHtml = isFail
+          ? '<span class="badge badge-fail">❌ Error</span>'
+          : isWarn
+            ? '<span class="badge badge-warn">⚠️ 0 ofertas</span>'
+            : '<span class="badge badge-ok">✅ OK</span>';
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(run.company)}</strong></td>
+            <td>${badgeHtml}</td>
+            <td>${run.found_count ?? 0}</td>
+            <td>${run.new_count ?? 0}</td>
+            <td>${run.updated_count ?? 0}</td>
+            <td>${formatDate(run.finished_at || run.started_at)}</td>
+            <td class="err-cell">${escapeHtml(run.error_message)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadMonitorFromSupabase() {
+      const url = `${SUPABASE_URL}/rest/v1/scraping_runs?select=*&order=started_at.desc&limit=100`;
+      try {
+        const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const byCompany = new Map();
+        for (const r of rows) {
+          if (!byCompany.has(r.company)) byCompany.set(r.company, r);
+        }
+        latestRuns = Array.from(byCompany.values());
+        renderMonitor();
+      } catch (err) {
+        els.monitorTbody.innerHTML = `<tr><td colspan="7" class="empty">No se pudo leer scraping_runs: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
     async function loadFromSupabase() {
       els.stats.textContent = "Cargando ofertas...";
       const url = `${SUPABASE_URL}/rest/v1/opportunities?select=*&order=is_active.desc,id.desc`;
@@ -429,6 +591,15 @@
         els.tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(err.message)}</td></tr>`;
       }
     }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === target));
+        document.getElementById("tab-jobs").classList.toggle("hidden", target !== "jobs");
+        document.getElementById("tab-monitor").classList.toggle("hidden", target !== "monitor");
+      });
+    });
 
     document.querySelectorAll("[data-preset]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -462,11 +633,15 @@
       render();
     });
 
-    els.refreshBtn.addEventListener("click", loadFromSupabase);
+    els.refreshBtn.addEventListener("click", () => {
+      loadFromSupabase();
+      loadMonitorFromSupabase();
+    });
     els.closeModalBtn.addEventListener("click", () => els.modal.close());
     els.modal.addEventListener("click", e => { if (e.target === els.modal) els.modal.close(); });
 
     loadFromSupabase();
+    loadMonitorFromSupabase();
   </script>
 </body>
 </html>
