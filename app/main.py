@@ -12,7 +12,7 @@ from app.services.opportunity_service import sync_opportunities
 from app.scrapers.direcciona import fetch_direcciona_opportunities
 from app.scrapers.uala import fetch_uala_opportunities
 from app.scrapers.unc_informatica import fetch_unc_informatica_opportunities
-
+from app.scrapers.peopleforce import fetch_kunan_opportunities
 
 def run_scraper_pipeline(
     company_name: str,
@@ -68,6 +68,7 @@ def run_all() -> None:
         ("Direcciona", fetch_direcciona_opportunities),
         ("Ualá", fetch_uala_opportunities),
         ("UNC Informática", fetch_unc_informatica_opportunities),
+        ("Kunan", fetch_kunan_opportunities),
     ]
     for company_name, fetcher in pipelines:
         run_scraper_pipeline(company_name, fetcher)
